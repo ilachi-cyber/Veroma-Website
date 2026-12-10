@@ -1,0 +1,7 @@
+---
+// Visible only in local preview builds. Production never renders it.
+import { previewPlaceholders } from '../config/site';
+interface Props { need: string }
+const { need } = Astro.props;
+---
+{previewPlaceholders && <div class="placeholder" role="note">Awaiting: {need}</div>}

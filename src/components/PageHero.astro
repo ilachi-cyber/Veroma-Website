@@ -1,0 +1,17 @@
+---
+// Inner page opening: the gravity field, a label, a rising headline, one line under it.
+import Field from './Field.astro';
+import Split from './Split.astro';
+interface Props { label: string; lines: string[]; lede?: string; field?: boolean }
+const { label, lines, lede, field = true } = Astro.props;
+---
+<section class="pageHero" aria-labelledby="pageHeading">
+  {field && <Field />}
+  <div class="heroShade" aria-hidden="true"></div>
+  <div class="wrap heroIn">
+    <p class="mono" data-reveal set:html={label} />
+    <Split tag="h1" id="pageHeading" class="big" lines={lines} />
+    {lede && <p class="lede" data-reveal>{lede}</p>}
+    <slot />
+  </div>
+</section>

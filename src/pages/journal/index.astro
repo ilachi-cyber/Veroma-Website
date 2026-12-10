@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Closing from '../../components/Closing.astro';
+import { getEssays } from '../../lib/sanity';
+import { formatDate } from '../../lib/text';
+import { breadcrumbs } from '../../lib/schema';
+
+const essays = await getEssays();
+---
+<Base
+  title="Journal | Veroma Media Co."
+  description="Essays on brand, growth and marketing from Veroma Media Co. and its founder, Ilachi Vinit Nagada. Written by the people doing the work."
+  path="/journal"
+  schema={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Journal', path: '/journal' }])]}
+>
+  <PageHero
+    label="Journal"
+    lines={['Notes on brand', 'and growth, from', 'the people *doing*', 'the work.']}
+    lede="Essays from Veroma Media Co. and its founder, Ilachi Vinit Nagada."
+  />
+
+  <section class="light sec">
+    <div class="wrap">
+      {essays.length > 0 ? (
+        <div class="rows">
+          {essays.map((e) => (
+            <a class="row essayRow" href={`/journal/${e.slug}`} data-reveal>
+              <span class="mono">{e.category}<br />{formatDate(e.publishedAt)}</span>
+              <span class="rowName" style="font-size: clamp(30px, 3.6vw, 56px)">{e.title}</span>
+              <span class="muted">{e.excerpt}<br /><span class="mono">{e.readMinutes} min read</span></span>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="emptyNote" data-reveal>
+          <p class="mono">In progress</p>
+          <p class="title">The first essays are being <em>written.</em><span class="caret" aria-hidden="true"></span></p>
+          <p class="muted">They&rsquo;ll appear here.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <Closing />
+</Base>

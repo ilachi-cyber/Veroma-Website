@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Split from '../../components/Split.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import { publishedCapabilities, pillars, type Capability } from '../../content/capabilities';
+import { publishedCases } from '../../content/cases';
+import { breadcrumbs, faqPage, service } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return publishedCapabilities.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: Capability };
+const path = `/capabilities/${c.slug}`;
+const proof = publishedCases.filter((k) => k.capabilities.includes(c.slug));
+const related = publishedCapabilities.filter((k) => k.pillar === c.pillar && k.slug !== c.slug);
+const pillarName = pillars[c.pillar].name.replace('.', '');
+const lower = c.name.startsWith('YouTube') || c.name.startsWith('SEO') || c.name.startsWith('PR') ? c.name : c.name.charAt(0).toLowerCase() + c.name.slice(1);
+const qs = [
+  { id: 'problem', label: 'The business problem' },
+  { id: 'what', label: 'What we do' },
+  { id: 'how', label: 'How we do it' },
+  { id: 'get', label: 'What you get' },
+  ...(proof.length ? [{ id: 'proof', label: 'Proof' }] : []),
+  { id: 'faq', label: 'Common questions' },
+];
+---
+<Base
+  title={c.seoTitle}
+  description={c.description}
+  path={path}
+  schema={[
+    service(c.name, c.serviceType, c.description, path),
+    faqPage(c.faqs),
+    breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Capabilities', path: '/capabilities' }, { name: c.name, path }]),
+  ]}
+>
+  <PageHero label={`<a href="/capabilities">Capabilities</a> &nbsp;/&nbsp; ${pillarName}`} lines={[c.headline]} lede={c.lead} />
+
+  <section class="light sec">
+    <div class="wrap qLayout">
+      <nav class="qNav" aria-label="On this page">
+        <p class="mono" style="margin-bottom: 16px">{c.name}</p>
+        <ol>{qs.map((q) => <li><a href={`#${q.id}`}>{q.label}</a></li>)}</ol>
+      </nav>
+      <div>
+        <div class="qBlock" id="problem">
+          <p class="mono">01</p>
+          <Split lines={['The business *problem.*']} />
+          <div class="lede measure" data-reveal>{c.problem.map((p) => <p>{p}</p>)}</div>
+        </div>
+        <div class="qBlock" id="what">
+          <p class="mono">02</p>
+          <Split lines={['What we *do.*']} />
+          <ul class="ticks" data-reveal>{c.whatWeDo.map((w) => <li>{w}</li>)}</ul>
+        </div>
+        <div class="qBlock" id="how">
+          <p class="mono">03</p>
+          <Split lines={['How we *do it.*']} />
+          <ol class="stepsBig" data-reveal>{c.how.map((h) => <li>{h}</li>)}</ol>
+        </div>
+        <div class="qBlock" id="get">
+          <p class="mono">04</p>
+          <Split lines={['What you *get.*']} />
+          <ul class="gets" data-reveal>{c.deliverables.map((d) => <li>{d}</li>)}</ul>
+        </div>
+        {proof.length > 0 && (
+          <div class="qBlock" id="proof">
+            <p class="mono">05</p>
+            <Split lines={['Where we’ve *done this.*']} />
+            <div class="workGrid" style="margin-top: 16px">
+              {proof.map((k, i) => <div class="dark" style="padding: 20px; border-radius: 10px" data-reveal><WorkCard c={k} index={publishedCases.indexOf(k)} /></div>)}
+            </div>
+          </div>
+        )}
+        <div class="qBlock" id="faq">
+          <p class="mono">0{proof.length ? 6 : 5}</p>
+          <Split lines={['Common *questions.*']} />
+          <div data-reveal><Faq items={c.faqs} /></div>
+        </div>
+        {related.length > 0 && (
+          <div data-reveal>
+            <p class="mono" style="margin-bottom: 16px">Also under {pillarName}</p>
+            <div class="chips">{related.map((r) => <a href={`/capabilities/${r.slug}`}>{r.name}</a>)}</div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Closing lines={['Talk to us about', `*${lower}.*`]} />
+</Base>

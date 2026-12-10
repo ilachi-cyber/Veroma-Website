@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Split from '../components/Split.astro';
+import Manifesto from '../components/Manifesto.astro';
+import Closing from '../components/Closing.astro';
+import Placeholder from '../components/Placeholder.astro';
+import { Image } from 'astro:assets';
+import { site } from '../config/site';
+import { asset } from '../lib/assets';
+import { breadcrumbs } from '../lib/schema';
+
+const portrait = asset(site.founder.portrait);
+const person = { '@type': 'Person', name: site.founder.name, jobTitle: site.founder.title, worksFor: { '@type': 'Organization', name: site.legalName } };
+---
+<Base
+  title="About Veroma Media Co. | Founder led brand and growth partner"
+  description="Why Veroma Media Co. exists, how its founder Ilachi Vinit Nagada thinks about marketing, and who Veroma works best with. Based in Mumbai."
+  path="/about"
+  schema={[person, breadcrumbs([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])]}
+>
+  <PageHero
+    label="About"
+    lines={['Founders buy', 'marketing in *pieces.*', 'We run it as one.']}
+    lede="Veroma Media Co. owns the outcome, not a channel."
+  />
+
+  <Manifesto
+    label="Why Veroma exists"
+    text="A typical founder hires a social agency, a performance agency, a PR firm and an SEO freelancer. Each reports its own number. Nobody owns whether the business *grew.* Veroma runs all of it under one plan, and gets judged on the business number. The difference is *ownership,* not range."
+  />
+
+  <section class="char sec quote" aria-labelledby="voiceHeading">
+    <div class="wrap">
+      <p class="mono" id="voiceHeading" style="margin-bottom: 36px">How the founder puts it</p>
+      <blockquote data-reveal><p>&ldquo;Veroma helps founders figure out what their brand should say, where it needs to show up, and how to turn that attention into <em>actual business.</em>&rdquo;</p></blockquote>
+      <p class="lede measure" style="margin-top: 32px; color: var(--mist)" data-reveal>&ldquo;We handle the strategy, content, social, performance and everything around it, so the founder can focus on building the company.&rdquo;</p>
+      <p class="mono" style="margin-top: 28px" data-reveal>{site.founder.name}</p>
+    </div>
+  </section>
+
+  <section class="dark sec gravity" aria-labelledby="gravityHeading">
+    <div class="closingOrbs" aria-hidden="true"><i></i><i></i></div>
+    <div class="wrap duo" style="position: relative; z-index: 2">
+      <Split id="gravityHeading" lines={['Brand Gravity,', '*Engineered.*']} />
+      <p class="lede" data-reveal>A brand with gravity pulls customers, talent and press towards it. It isn&rsquo;t luck. It&rsquo;s built on purpose, from a clear position and steady work in the places buyers already look.</p>
+    </div>
+  </section>
+
+  <section class="light sec" aria-labelledby="holdHeading">
+    <div class="wrap">
+      <Split id="holdHeading" lines={['What you can', '*hold us to.*']} />
+      <ul class="gets" style="margin-top: clamp(40px, 5vw, 64px)" data-reveal>
+        <li>We start from the business numbers, not the content calendar.</li>
+        <li>One plan covers strategy, story and distribution. No handoffs between vendors.</li>
+        <li>Every month you hear what worked, what didn&rsquo;t, and what we&rsquo;re changing.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="light sec" style="padding-top: 0" aria-labelledby="fitHeading">
+    <div class="wrap duo">
+      <Split id="fitHeading" lines={['Who we work', '*best* with.']} class="sub" />
+      <ul class="ticks" data-reveal>
+        <li>Founders who make the call, without three layers of approval.</li>
+        <li>Companies with something working: a product, revenue, or a funded plan.</li>
+        <li>Teams who want brand and growth run together, not a posting vendor.</li>
+        <li>Founders who share the numbers. We can&rsquo;t judge work we can&rsquo;t measure.</li>
+        <li>People who think in quarters, not weeks.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="dark sec" aria-labelledby="founderHeading">
+    <div class={`wrap founder${portrait ? ' hasPortrait' : ''}`}>
+      {portrait && <div class="founderPortrait" data-reveal><Image src={portrait} alt={site.founder.name} widths={[480, 960]} sizes="(min-width: 900px) 480px, 100vw" /></div>}
+      <div>
+        <p class="mono" style="margin-bottom: 20px">The founder</p>
+        <Split id="founderHeading" lines={[site.founder.name]} />
+        <p class="mono" style="margin: 18px 0 28px" data-reveal>{site.founder.title}, {site.legalName}</p>
+        <p class="lede measure" data-reveal>Ilachi also runs Cinekorn Entertainment, a film distribution and syndication company. He&rsquo;s based in Mumbai.</p>
+        {!portrait && <Placeholder need="Founder portrait, full resolution." />}
+        <Placeholder need="Founder background: years in marketing and where, and two or three pieces of work before Veroma, with dates." />
+      </div>
+    </div>
+  </section>
+
+  <section class="char secS" aria-labelledby="companyHeading">
+    <div class="wrap">
+      <h2 id="companyHeading" class="mono" style="margin-bottom: 28px">The company</h2>
+      <dl class="facts" data-reveal>
+        <div><dt class="mono">Brand</dt><dd>{site.brand}</dd></div>
+        <div><dt class="mono">Legal name</dt><dd>{site.legalName}</dd></div>
+        <div><dt class="mono">Incorporated</dt><dd>Mumbai, 2025</dd></div>
+        <div><dt class="mono">CIN</dt><dd>{site.company.cin}</dd></div>
+        <div><dt class="mono">Registered office</dt><dd>{site.company.registeredOffice}</dd></div>
+        <div><dt class="mono">Offices</dt><dd>{site.offices.join(', ')}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <Closing />
+</Base>

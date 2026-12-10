@@ -1,0 +1,15 @@
+---
+// Words light up one by one as the reader scrolls. *word* is a gold accent.
+interface Props { text: string; label: string }
+const { text, label } = Astro.props;
+const words = text.split(' ').map((w) => {
+  const m = w.match(/^\*(.+)\*([.,]?)$/);
+  return m ? `<span class="w"><em>${m[1]}</em>${m[2]}</span>` : `<span class="w">${w}</span>`;
+});
+---
+<section class="dark sec manifesto">
+  <div class="wrap">
+    <p class="mono" style="margin-bottom: 36px">{label}</p>
+    <p class="words" set:html={words.join(' ')} />
+  </div>
+</section>

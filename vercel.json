@@ -1,0 +1,41 @@
+{
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/impact.html",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/assistance.html",
+      "destination": "/capabilities",
+      "permanent": true
+    },
+    {
+      "source": "/journey.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/veroma-homepage.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

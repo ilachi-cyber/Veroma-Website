@@ -1,0 +1,244 @@
+---
+import Base from '../layouts/Base.astro';
+import Field from '../components/Field.astro';
+import { site, formMode } from '../config/site';
+import { breadcrumbs } from '../lib/schema';
+
+const { budgetRanges, replyPromise } = site.contactForm;
+const help = ['Strategy', 'Story', 'Scale', 'Not sure'];
+const timeline = ['This month', 'This quarter', 'Just exploring'];
+const total = budgetRanges.length > 0 ? 7 : 6;
+const netlify = formMode === 'netlify';
+const n = (k: number) => `Question ${k} of ${total}`;
+const arrow = '<svg class="arrow" width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+---
+<Base
+  title="Start a conversation | Veroma Media Co."
+  description="Tell Veroma Media Co. what you're building and what's in the way. A few lines is enough. We read every message properly."
+  path="/contact"
+  schema={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
+>
+  <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  <section class="stepper pageHero" style="align-items: center" aria-labelledby="contactHeading">
+    <Field />
+    <div class="heroShade" aria-hidden="true" style="background: rgba(7, 6, 5, .78)"></div>
+    <div class="wrap" style="position: relative; z-index: 2">
+      <h1 class="mono" id="contactHeading" style="margin-bottom: 40px">Start a conversation with Veroma Media Co.</h1>
+
+      <form id="contactForm" name="contact" method="POST" action={netlify ? undefined : `mailto:${site.email}`} enctype={netlify ? undefined : 'text/plain'} data-netlify={netlify ? 'true' : undefined} netlify-honeypot={netlify ? 'fax' : undefined} novalidate data-mode={formMode} data-reply={replyPromise} data-email={site.email} data-total={total}>
+        {netlify && <input type="hidden" name="form-name" value="contact" />}
+
+        <div class="qStep on" data-step>
+          <p class="hint">{n(1)}</p>
+          <label class="q" for="name">First, what&rsquo;s your <em>name?</em></label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength="120" placeholder="Your name" aria-describedby="nameError" />
+          <p class="err" id="nameError" hidden>Please enter your name.</p>
+          <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><span class="hint jsOnly">or press Enter</span></div>
+        </div>
+
+        <div class="qStep" data-step>
+          <p class="hint">{n(2)}</p>
+          <p class="q" style="font-family: var(--display); font-weight: 350; font-size: clamp(32px, 4.6vw, 68px); line-height: 1.04; letter-spacing: -.02em">Where can we <em>reach</em> you?</p>
+          <div class="qPair">
+            <div><label class="small" for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com" aria-describedby="emailError" /></div>
+            <div><label class="small" for="phone">Phone, optional</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="+91" /></div>
+          </div>
+          <p class="err" id="emailError" hidden>Please enter a valid email address.</p>
+          <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+        </div>
+
+        <div class="qStep" data-step>
+          <p class="hint">{n(3)}</p>
+          <p class="q" style="font-family: var(--display); font-weight: 350; font-size: clamp(32px, 4.6vw, 68px); line-height: 1.04; letter-spacing: -.02em">Which <em>company?</em></p>
+          <div class="qPair">
+            <div><label class="small" for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization" required maxlength="160" placeholder="Company name" aria-describedby="companyError" /></div>
+            <div><label class="small" for="website">Website</label><input id="website" name="website" type="text" inputmode="url" autocomplete="url" required maxlength="200" placeholder="yourcompany.com" aria-describedby="websiteError" /></div>
+          </div>
+          <p class="err" id="companyError" hidden>Please enter your company name.</p>
+          <p class="err" id="websiteError" hidden>Please enter your website.</p>
+          <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+        </div>
+
+        <div class="qStep" data-step>
+          <p class="hint">{n(4)}</p>
+          <label class="q" for="message">What are you building, and what&rsquo;s <em>in the way?</em></label>
+          <textarea id="message" name="message" required maxlength="4000" placeholder="A few lines is enough." aria-describedby="messageError"></textarea>
+          <p class="err" id="messageError" hidden>Please tell us a little about what you&rsquo;re building.</p>
+          <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+        </div>
+
+        <fieldset class="qStep" data-step aria-describedby="helpError">
+          <p class="hint">{n(5)}</p>
+          <legend class="q">Where do you need <em>help?</em></legend>
+          <div class="options">
+            {help.map((h, i) => <label class="option"><input type="radio" name="help" value={h} required /><span><kbd>{i + 1}</kbd>{h}</span></label>)}
+          </div>
+          <p class="err" id="helpError" hidden>Please pick one.</p>
+          <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+        </fieldset>
+
+        {budgetRanges.length > 0 && (
+          <fieldset class="qStep" data-step aria-describedby="budgetError">
+            <p class="hint">{n(6)}</p>
+            <legend class="q">Monthly marketing <em>budget?</em></legend>
+            <div class="options">
+              {budgetRanges.map((b, i) => <label class="option"><input type="radio" name="budget" value={b} required /><span><kbd>{i + 1}</kbd>{b}</span></label>)}
+            </div>
+            <p class="err" id="budgetError" hidden>Please pick a range.</p>
+            <div class="qNavBtns"><button class="btn next" type="button">Continue <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+          </fieldset>
+        )}
+
+        <fieldset class="qStep" data-step aria-describedby="timelineError">
+          <p class="hint">{n(total)}</p>
+          <legend class="q">When do you want to <em>start?</em></legend>
+          <div class="options">
+            {timeline.map((t, i) => <label class="option"><input type="radio" name="timeline" value={t} required /><span><kbd>{i + 1}</kbd>{t}</span></label>)}
+          </div>
+          <p class="err" id="timelineError" hidden>Please pick one.</p>
+          <p class="muted" style="font-size: 15px; max-width: 52ch">We use these details only to reply to you. We don&rsquo;t add you to a mailing list or share them.</p>
+          {!netlify && <p class="muted" style="font-size: 15px; max-width: 52ch">Pressing the button opens your email app with your answers filled in. Send it from there.</p>}
+          {netlify && (
+            <div class="trap" aria-hidden="true">
+              <label for="fax">Leave this empty</label>
+              <input id="fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+          )}
+          <div class="qNavBtns"><button class="btn btnSolid" type="submit" id="sendBtn"><span>{netlify ? 'Send' : 'Open my email'}</span> <Fragment set:html={arrow} /></button><button class="arrowLink back jsOnly" type="button"><span>Back</span></button></div>
+        </fieldset>
+
+        <div class="status" id="formStatus" role="status" aria-live="polite" tabindex="-1"></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="char secS" aria-label="Other ways to reach us">
+    <div class="wrap facts" style="border-top: 0">
+      <div><p class="mono">Email</p><p><a class="arrowLink" href={`mailto:${site.email}`}><span>{site.email}</span></a></p></div>
+      <div style="grid-column: span 2"><p class="mono">Registered office</p><p>{site.company.registeredOffice}</p></div>
+      <div><p class="mono">Offices</p><p>{site.offices.join(', ')}</p></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('contactForm') as HTMLFormElement | null;
+  if (form) {
+    const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-step]'));
+    const bar = document.getElementById('progressBar') as HTMLElement | null;
+    const status = document.getElementById('formStatus') as HTMLElement;
+    const email = form.dataset.email ?? '';
+    const reply = form.dataset.reply ?? '';
+    const send = document.getElementById('sendBtn') as HTMLButtonElement;
+    let at = 0;
+
+    const val = (id: string) => ((form.elements.namedItem(id) as HTMLInputElement | null)?.value ?? '').trim();
+    const flag = (id: string, bad: boolean) => {
+      const err = document.getElementById(id + 'Error');
+      if (err) err.hidden = !bad;
+      document.getElementById(id)?.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      return bad;
+    };
+    const checks: Record<string, () => boolean> = {
+      name: () => val('name').length > 1,
+      email: () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')),
+      company: () => val('company').length > 0,
+      website: () => /\.[a-z]{2,}/i.test(val('website')),
+      message: () => val('message').length > 9,
+      help: () => !!form.querySelector('input[name=help]:checked'),
+      budget: () => !!form.querySelector('input[name=budget]:checked'),
+      timeline: () => !!form.querySelector('input[name=timeline]:checked'),
+    };
+    // Returns the first field in a step that fails, or null.
+    const stepFails = (step: HTMLElement): string | null => {
+      let first: string | null = null;
+      const ids = new Set<string>();
+      step.querySelectorAll<HTMLInputElement>('input[required], textarea[required]').forEach((el) => ids.add(el.type === 'radio' ? el.name : el.id));
+      ids.forEach((id) => { const bad = checks[id] ? !checks[id]() : false; flag(id, bad); if (bad && !first) first = id; });
+      return first;
+    };
+    const focusIn = (step: HTMLElement) => {
+      const el = step.querySelector<HTMLElement>('input:not([type=hidden]):not([tabindex="-1"]), textarea');
+      el?.focus({ preventScroll: true });
+    };
+    const go = (k: number) => {
+      at = Math.max(0, Math.min(steps.length - 1, k));
+      steps.forEach((s, i) => s.classList.toggle('on', i === at));
+      if (bar) bar.style.width = `${((at + 1) / (steps.length + 1)) * 100}%`;
+      focusIn(steps[at]);
+    };
+    const next = () => {
+      const bad = stepFails(steps[at]);
+      if (bad) { (document.getElementById(bad) ?? form.querySelector<HTMLElement>(`input[name=${bad}]`))?.focus(); return; }
+      go(at + 1);
+    };
+
+    form.querySelectorAll('.next').forEach((b) => b.addEventListener('click', next));
+    form.querySelectorAll('.back').forEach((b) => b.addEventListener('click', () => go(at - 1)));
+    form.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if (e.key === 'Enter' && t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'radio' && at < steps.length - 1) { e.preventDefault(); next(); }
+      if (e.key === 'Enter' && t.tagName === 'TEXTAREA' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); next(); }
+      const step = steps[at];
+      if (/^[1-9]$/.test(e.key) && t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA' || (/^[1-9]$/.test(e.key) && (t as HTMLInputElement).type === 'radio')) {
+        const opt = step.querySelectorAll<HTMLInputElement>('input[type=radio]')[Number(e.key) - 1];
+        if (opt) { opt.checked = true; opt.focus(); opt.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    });
+    // Picking an answer moves on by itself, except on the last question.
+    form.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r) => r.addEventListener('change', () => {
+      const step = r.closest<HTMLElement>('[data-step]')!;
+      flag(r.name, false);
+      if (steps.indexOf(step) < steps.length - 1) window.setTimeout(() => { if (steps[at] === step) next(); }, 380);
+    }));
+    go(0);
+
+    const say = (html: string, kind: 'ok' | 'bad') => {
+      status.className = `status ${kind}`;
+      status.innerHTML = html;
+      status.focus();
+    };
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      for (let i = 0; i < steps.length; i++) {
+        if (stepFails(steps[i])) { go(i); stepFails(steps[i]); return; }
+      }
+      if (form.dataset.mode === 'email') {
+        // No form service on this host: hand the answers to the visitor's email app. Never claims delivery.
+        const pick = (n: string) => (form.querySelector<HTMLInputElement>(`input[name=${n}]:checked`)?.value ?? '');
+        const lines = [
+          `Name: ${val('name')}`, `Email: ${val('email')}`, val('phone') ? `Phone: ${val('phone')}` : '',
+          `Company: ${val('company')}`, `Website: ${val('website')}`, `Needs help with: ${pick('help')}`,
+          pick('budget') ? `Budget: ${pick('budget')}` : '', `Start: ${pick('timeline')}`, '', val('message').slice(0, 1500),
+        ].filter((l, i) => l !== '' || i === 8);
+        const subject = `New enquiry from ${val('name')}, ${val('company')}`;
+        window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+        say(`Your email app should now be open with your answers filled in. Press send there and it reaches us. Nothing opened? Email <a href="mailto:${email}">${email}</a>.`, 'ok');
+        return;
+      }
+      send.disabled = true;
+      send.querySelector('span')!.textContent = 'Sending';
+      try {
+        // Netlify Forms: a url encoded post to the site root. Success only when Netlify accepts it.
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        if (res.ok) {
+          const who = val('name').split(' ')[0].replace(/[<>&"]/g, '');
+          steps.forEach((s) => s.classList.remove('on'));
+          if (bar) bar.style.width = '100%';
+          form.classList.add('sent');
+          say(`<span class="title" style="display:block;margin-bottom:20px">Thanks, <em>${who}.</em></span>Your message has reached us.${reply ? ' ' + reply : ''}`, 'ok');
+          form.reset();
+        } else {
+          say(`We couldn&rsquo;t send this just now. Please email <a href="mailto:${email}">${email}</a> instead.`, 'bad');
+        }
+      } catch {
+        say(`We couldn&rsquo;t send this just now. Please email <a href="mailto:${email}">${email}</a> instead.`, 'bad');
+      } finally {
+        send.disabled = false;
+        send.querySelector('span')!.textContent = 'Send';
+      }
+    });
+  }
+</script>

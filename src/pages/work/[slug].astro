@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CaseCover from '../../components/CaseCover.astro';
+import Split from '../../components/Split.astro';
+import Closing from '../../components/Closing.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { Image } from 'astro:assets';
+import { publishedCases, verifiedMetrics, type CaseStudy } from '../../content/cases';
+import { pillars, capabilityBySlug } from '../../content/capabilities';
+import { breadcrumbs, orgId } from '../../lib/schema';
+import { asset } from '../../lib/assets';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return publishedCases.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: CaseStudy };
+const path = `/work/${c.slug}`;
+const metrics = verifiedMetrics(c);
+const image = asset(c.image);
+const caps = c.capabilities.map(capabilityBySlug).filter((x) => x && x.publish);
+const i = publishedCases.findIndex((x) => x.slug === c.slug);
+const next = publishedCases[(i + 1) % publishedCases.length];
+const work = {
+  '@type': 'CreativeWork',
+  name: `${c.client} case study`,
+  description: c.description,
+  url: new URL(path, site.url).toString(),
+  creator: { '@id': orgId() },
+  about: { '@type': 'Organization', name: c.client, url: c.website },
+};
+---
+<Base
+  title={`${c.client} case study | Veroma Media Co.`}
+  description={c.description}
+  path={path}
+  schema={[work, breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Work', path: '/work' }, { name: c.client, path }])]}
+>
+  <PageHero label={`<a href="/work">Work</a> &nbsp;/&nbsp; Case study by Veroma Media Co.`} lines={[c.client]} lede={c.headline}>
+    {c.disclosure && <p class="disclosure" data-reveal>{c.disclosure}</p>}
+  </PageHero>
+
+  <section class="dark" style="padding-bottom: clamp(64px, 8vw, 120px)">
+    <div class="wrap caseFrame" data-reveal>
+      {image ? (
+        <div class="frame">
+          <div class="frameBar"><i></i><i></i><i></i><span>{c.websiteLabel}</span></div>
+          <div class="shot"><Image src={image} alt={c.imageAlt ?? `${c.client} work by Veroma`} widths={[800, 1240, 1800]} sizes="(min-width: 1300px) 1240px, 100vw" /></div>
+        </div>
+      ) : (
+        <CaseCover slug={c.slug} name={c.client} sector={c.sector} site={c.websiteLabel} index={i} />
+      )}
+    </div>
+  </section>
+
+  <section class="light sec" style="padding-top: clamp(64px, 8vw, 112px)">
+    <div class="wrap">
+      <dl class="facts" data-reveal style="margin-bottom: clamp(64px, 8vw, 112px)">
+        <div><dt class="mono">Client</dt><dd>{c.client}</dd></div>
+        <div><dt class="mono">Sector</dt><dd>{c.sector}</dd></div>
+        <div><dt class="mono">Pillars</dt><dd>{c.pillars.map((p) => pillars[p].name).join(' ')}</dd></div>
+        <div><dt class="mono">Website</dt><dd><a class="arrowLink" href={c.website} rel="noopener"><span>{c.websiteLabel}</span></a></dd></div>
+      </dl>
+
+      <div class="duo">
+        <Split lines={['The *company.*']} class="sub" />
+        <p class="lede" data-reveal>{c.company}</p>
+      </div>
+
+      <div class="duo">
+        <Split lines={['What Veroma was', '*responsible* for.']} class="sub" />
+        <ul class="ticks" data-reveal>{c.responsibilities.map((r) => <li>{r}</li>)}</ul>
+      </div>
+
+      {c.problem ? (
+        <div class="duo"><Split lines={['The *problem.*']} class="sub" /><p class="lede" data-reveal>{c.problem}</p></div>
+      ) : (
+        <Placeholder need={`The business problem for ${c.client}, approved by you.`} />
+      )}
+
+      {c.approach && c.approach.length > 0 && (
+        <div class="duo"><Split lines={['How we', '*approached* it.']} class="sub" /><ol class="stepsBig" data-reveal>{c.approach.map((a) => <li>{a}</li>)}</ol></div>
+      )}
+
+      {metrics.length > 0 ? (
+        <div class="duo">
+          <Split lines={['*Results.*']} class="sub" />
+          <div class="gets" data-reveal>
+            {metrics.map((m) => (
+              <div style="padding: 24px; border: 1px solid var(--rule)">
+                <p class="big" style="font-size: clamp(44px, 5vw, 72px)">{m.value}</p>
+                <p>{m.label}</p>
+                {(m.period || m.source) && <p class="mono" style="margin-top: 10px">{[m.period, m.source].filter(Boolean).join('. ')}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Placeholder need={`Verified results for ${c.client}. Fill the claims table, then set verified: true on each metric.`} />
+      )}
+
+      {caps.length > 0 && (
+        <div class="duo">
+          <Split lines={['Capabilities *used.*']} class="sub" />
+          <div class="chips" data-reveal>{caps.map((k) => <a href={`/capabilities/${k!.slug}`}>{k!.name}</a>)}</div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {next && next.slug !== c.slug && (
+    <a class="nextCase dark" href={`/work/${next.slug}`} data-cursor="Next">
+      <span class="mono">Next case</span>
+      <span class="huge" style="display: block; margin-top: 16px">{next.client}</span>
+    </a>
+  )}
+
+  <Closing />
+</Base>

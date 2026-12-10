@@ -1,0 +1,24 @@
+---
+import type { CaseStudy } from '../content/cases';
+import CaseCover from './CaseCover.astro';
+import { Image } from 'astro:assets';
+import { asset } from '../lib/assets';
+interface Props { c: CaseStudy; index: number; drift?: number }
+const { c, index, drift } = Astro.props;
+const shot = asset(c.image);
+---
+<a class="card" href={`/work/${c.slug}`} data-cursor="View" data-drift={drift}>
+  {shot ? (
+    <div class="frame">
+      <div class="frameBar"><i></i><i></i><i></i><span>{c.websiteLabel}</span></div>
+      <div class="shot"><Image src={shot} alt={c.imageAlt ?? ''} widths={[640, 1200]} sizes="(min-width: 900px) 45vw, 100vw" /></div>
+    </div>
+  ) : (
+    <CaseCover slug={c.slug} name={c.client} sector={c.sector} site={c.websiteLabel} index={index} />
+  )}
+  <div class="cardMeta">
+    <p class="mono">{c.sector}</p>
+    <h3>{c.client}</h3>
+    <p>{c.summary}</p>
+  </div>
+</a>

@@ -1,0 +1,60 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PillarArt from '../../components/PillarArt.astro';
+import Closing from '../../components/Closing.astro';
+import Placeholder from '../../components/Placeholder.astro';
+import { pillars, capabilities, publishedCapabilities, sections } from '../../content/capabilities';
+import { breadcrumbs } from '../../lib/schema';
+
+const order = ['strategy', 'story', 'scale'] as const;
+const awaiting = capabilities.filter((c) => !c.publish);
+const arrow = '<svg width="22" height="14" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 6h16M11 1l5 5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+---
+<Base
+  title="Capabilities: strategy, story and scale | Veroma Media Co."
+  description="What Veroma Media Co. does, in three pillars: strategy, story and scale. Brand strategy, content, PR, social, performance, SEO and YouTube, run by one team."
+  path="/capabilities"
+  schema={[breadcrumbs([{ name: 'Home', path: '/' }, { name: 'Capabilities', path: '/capabilities' }])]}
+>
+  <PageHero
+    label="Capabilities"
+    lines={['Three pillars.', '*One* team runs', 'all of them.']}
+    lede="Every capability at Veroma Media Co. sits under Strategy, Story or Scale. The Veroma Operating System joins them, so nothing gets planned in isolation."
+  />
+
+  {order.map((p, i) => (
+    <section class={`${i === 1 ? 'char' : 'dark'} sec`} style="overflow: hidden" aria-labelledby={`pillar${p}`}>
+      <PillarArt kind={p} />
+      <div class="wrap" style="position: relative; z-index: 2">
+        <p class="mono">0{i + 1} / 03</p>
+        <h2 class="panelWord" id={`pillar${p}`}>{i === 2 ? <em>{pillars[p].name}</em> : pillars[p].name}</h2>
+        <p class="lede measure" style="margin-bottom: clamp(40px, 5vw, 72px); max-width: 34ch">{pillars[p].line}</p>
+        <div class="rows">
+          {publishedCapabilities.filter((c) => c.pillar === p).map((c) => (
+            <a class="row capRow" href={`/capabilities/${c.slug}`}>
+              <span class="rowName" style="font-size: clamp(30px, 3.6vw, 60px)">{c.name}</span>
+              <span class="muted">{c.description}</span>
+              <span class="rowGo" set:html={arrow} />
+            </a>
+          ))}
+          {sections.filter((s) => s.pillar === p && publishedCapabilities.some((c) => c.slug === s.on)).map((s) => (
+            <p class="row" style="pointer-events: none">
+              <span class="rowName muted" style="font-size: clamp(24px, 2.4vw, 36px)">{s.name}</span>
+              <span class="muted">Part of {publishedCapabilities.find((c) => c.slug === s.on)!.name}.</span>
+              <span></span>
+            </p>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {awaiting.length > 0 && (
+    <div class="dark"><div class="wrap" style="padding-bottom: 48px">
+      <Placeholder need={`Unpublished pages: ${awaiting.map((c) => `${c.name} (${c.awaiting})`).join(' ')}`} />
+    </div></div>
+  )}
+
+  <Closing />
+</Base>

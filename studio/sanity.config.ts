@@ -1,0 +1,14 @@
+// Sanity Studio for the Veroma Journal. Essays only, as agreed for phase one.
+import { defineConfig } from 'sanity';
+import { structureTool } from 'sanity/structure';
+import { visionTool } from '@sanity/vision';
+import { schemaTypes } from './schemaTypes';
+
+export default defineConfig({
+  name: 'veroma',
+  title: 'Veroma Journal',
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? '',
+  dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
+  plugins: [structureTool(), visionTool()],
+  schema: { types: schemaTypes },
+});

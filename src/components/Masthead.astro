@@ -1,0 +1,33 @@
+---
+import { nav, primaryCta, site } from '../config/site';
+interface Props { path: string }
+const { path } = Astro.props;
+const isOn = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="mast" data-mast>
+  <div class="wrap mastIn">
+    <a class="mastLogo" href="/" aria-label={`${site.brand} home`}>
+      <img src="/brand/wordmarkReversed.png" alt={site.brand} width="473" height="96" />
+    </a>
+    <nav class="mastNav" aria-label="Main">
+      {nav.map((n) => <a class="navLink" href={n.href} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
+      <a class="btn" href={primaryCta.href}><span>{primaryCta.label}</span></a>
+    </nav>
+    <button class="menuBtn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+      <span data-menu-label>Menu</span><i aria-hidden="true"></i>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" data-menu>
+  <nav aria-label="Menu">
+    <ul>
+      {nav.map((n, i) => (
+        <li><a class="menuLink" href={n.href} aria-current={isOn(n.href) ? 'page' : undefined}><small>0{i + 1}</small>{n.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menuFoot">
+    <a class="btn" href={primaryCta.href}><span>{primaryCta.label}</span></a>
+    <a class="mono" href={`mailto:${site.email}`}>{site.email}</a>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+---
+// A headline whose lines rise into view. Each array item is one line. *word* becomes the gold italic accent.
+import { accent } from '../lib/text';
+interface Props { lines: string[]; tag?: 'h1' | 'h2' | 'h3' | 'p'; class?: string; id?: string }
+const { lines, tag: Tag = 'h2', class: cls = 'title', id } = Astro.props;
+---
+<Tag class={`${cls} split`} id={id}>{lines.map((l) => <span class="ln"><span set:html={accent(l)} /></span>)}</Tag>

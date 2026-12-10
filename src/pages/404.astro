@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+---
+<Base title="Page not found | Veroma Media Co." description="This page isn't here. Head back to the Veroma Media Co. homepage or the work." path="/404" noindex>
+  <PageHero label="Not found" lines={['This page', 'isn’t *here.*']} lede="It may have moved when Veroma Media Co. rebuilt the site.">
+    <div class="heroFoot" data-reveal style="justify-content: flex-start; gap: 20px 32px; margin-top: 36px">
+      <a class="btn" href="/"><span>Go to the homepage</span></a>
+      <a class="arrowLink" href="/work"><span>See the work</span></a>
+    </div>
+  </PageHero>
+</Base>

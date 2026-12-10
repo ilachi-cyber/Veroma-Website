@@ -1,0 +1,37 @@
+---
+// The Veroma Operating System as an orbit. Five steps, one loop. Click a node, use the arrow keys, or let it turn.
+import { steps } from '../content/system';
+const R = 230;
+const pos = steps.map((_, i) => {
+  const a = (-90 + i * 72) * (Math.PI / 180);
+  return { left: ((300 + Math.cos(a) * R) / 600) * 100, top: ((300 + Math.sin(a) * R) / 600) * 100 };
+});
+---
+<div class="orbitWrap" data-orbit>
+  <div class="orbit">
+    <svg viewBox="0 0 600 600" aria-hidden="true">
+      <circle cx="300" cy="300" r={R} fill="none" stroke="rgba(244,239,230,.16)" />
+      <g class="orbitSpin"><circle cx="300" cy="300" r="268" fill="none" stroke="rgba(226,180,92,.35)" stroke-dasharray="2 10" /></g>
+      <g class="orbitComet">
+        <path d={`M300 70 A${R} ${R} 0 0 0 ${300 - Math.sin(0.9) * R} ${300 - Math.cos(0.9) * R}`} fill="none" stroke="url(#tail)" stroke-width="3" stroke-linecap="round" />
+        <circle cx="300" cy="70" r="7" fill="#E2B45C" />
+      </g>
+      <defs><linearGradient id="tail" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2B45C" /><stop offset="1" stop-color="#E2B45C" stop-opacity="0" /></linearGradient></defs>
+    </svg>
+    {steps.map((s, i) => (
+      <button class="node" type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`step${i}`} style={`left:${pos[i].left}%;top:${pos[i].top}%`}>{s.name}</button>
+    ))}
+    <div class="orbitCore" aria-hidden="true"><p class="sub">Every month</p></div>
+  </div>
+  <div aria-live="polite">
+    {steps.map((s, i) => (
+      <div class={`stepCard${i === 0 ? ' on' : ''}`} id={`step${i}`}>
+        <p class="mono reveal">Step 0{i + 1} <b>{s.pillar}</b></p>
+        <h3 class="title reveal">{s.name}</h3>
+        <p class="lede reveal" style="margin-bottom: 18px">{s.line}</p>
+        <p class="muted reveal measure">{s.detail}</p>
+        <div class="stepDots" aria-hidden="true">{steps.map((_, k) => <i class={k <= i ? 'on' : ''}></i>)}</div>
+      </div>
+    ))}
+  </div>
+</div>

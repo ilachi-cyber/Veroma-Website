@@ -1,0 +1,12 @@
+---
+interface Props { items: string[]; label?: string; name?: string }
+const { items, label, name } = Astro.props;
+const star = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0C21 12 28 19 40 20C28 21 21 28 20 40C19 28 12 21 0 20C12 19 19 12 20 0Z" fill="currentColor"/></svg>';
+---
+<section class="marquee" aria-label={name ?? label ?? 'Selected clients'}>
+  {label && <p class="wrap mono marqueeLabel">{label}</p>}
+  <div class="marqueeTrack">
+    <div class="marqueeGroup">{items.map((t) => <><span>{t}</span><Fragment set:html={star} /></>)}</div>
+    <div class="marqueeGroup" aria-hidden="true">{items.map((t) => <><span>{t}</span><Fragment set:html={star} /></>)}</div>
+  </div>
+</section>

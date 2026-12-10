@@ -1,0 +1,38 @@
+---
+// A code drawn cover for a case study. Abstract on purpose: it stands in until a real screenshot is supplied.
+interface Props { slug: string; name: string; sector: string; site: string; index: number }
+const { slug, name, sector, site, index } = Astro.props;
+const motif = ({ parishi: 'feed', boosterwater: 'ripple', nestdevelopers: 'blueprint', gayatriai: 'pulse' } as Record<string, string>)[slug] ?? ['feed', 'ripple', 'blueprint', 'pulse'][index % 4];
+const dots = Array.from({ length: 8 * 5 }, (_, i) => ({ x: 120 + (i % 8) * 52, y: 110 + Math.floor(i / 8) * 52, d: ((i % 8) + Math.floor(i / 8)) * 0.14 }));
+---
+<div class="cover">
+  <div class="coverGlow"></div>
+  {motif === 'feed' && (
+    <svg class="coverArt feed" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {[0, 1, 2, 3, 4, 5].map((r) => <rect class="bar" x="150" y={120 + r * 36} width={[300, 240, 330, 200, 280, 180][r]} height="10" rx="5" fill="currentColor" opacity={r % 2 ? 0.35 : 0.6} />)}
+      <rect class="sweep" x="130" y="108" width="380" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" />
+      <circle cx="120" cy="125" r="12" fill="none" stroke="currentColor" />
+    </svg>
+  )}
+  {motif === 'ripple' && (
+    <svg class="coverArt ripple" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {[0, 1, 2, 3].map(() => <circle cx="420" cy="200" r="160" fill="none" stroke="currentColor" stroke-width="1.2" />)}
+      <circle cx="420" cy="200" r="5" fill="currentColor" style="opacity:1;animation:none" />
+    </svg>
+  )}
+  {motif === 'blueprint' && (
+    <svg class="coverArt blueprint" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g opacity=".14" stroke="currentColor">{Array.from({ length: 16 }, (_, i) => <line x1={i * 40} y1="0" x2={i * 40} y2="440" />)}{Array.from({ length: 11 }, (_, i) => <line x1="0" y1={i * 40} x2="640" y2={i * 40} />)}</g>
+      <path d="M220 340V180L360 90L500 180V340Z" fill="none" stroke="currentColor" stroke-width="1.4" />
+      <path d="M260 340V220H330V340M380 220H460V280H380Z" fill="none" stroke="currentColor" stroke-width="1" />
+      <path d="M180 340H540M220 180H500" fill="none" stroke="currentColor" stroke-width="1" />
+    </svg>
+  )}
+  {motif === 'pulse' && (
+    <svg class="coverArt pulse" viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {dots.map((p) => <circle cx={p.x + 80} cy={p.y} r="5" fill="currentColor" style={`animation-delay:${p.d}s`} />)}
+    </svg>
+  )}
+  <div class="coverTop"><span>0{index + 1}</span><span>{sector}</span></div>
+  <div class="coverBottom"><span class="coverName">{name}</span><span>{site}</span></div>
+</div>
