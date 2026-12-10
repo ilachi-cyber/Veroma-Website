@@ -13,7 +13,6 @@ import { publishedCases } from '../content/cases';
 import { pillars, publishedCapabilities, sections } from '../content/capabilities';
 import { getEssays } from '../lib/sanity';
 import { formatDate } from '../lib/text';
-import { organization } from '../lib/schema';
 
 const clientWork = publishedCases.filter((c) => c.group === 'client');
 const essays = (await getEssays()).slice(0, 3);
@@ -24,7 +23,6 @@ const arrow = '<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true
   title="Veroma Media Co. | Brand and growth partner for founders"
   description="Veroma Media Co. is the brand and growth partner for founders building serious companies. Strategy, content, distribution and performance, handled by one team."
   path="/"
-  schema={[organization()]}
 >
   <section class="hero" aria-labelledby="heroHeading">
     <Field />
