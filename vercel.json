@@ -12,7 +12,17 @@
       "permanent": true
     },
     {
+      "source": "/impact",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
       "source": "/assistance.html",
+      "destination": "/capabilities",
+      "permanent": true
+    },
+    {
+      "source": "/assistance",
       "destination": "/capabilities",
       "permanent": true
     },
@@ -22,7 +32,17 @@
       "permanent": true
     },
     {
+      "source": "/journey",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
       "source": "/veroma-homepage.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/veroma-homepage",
       "destination": "/",
       "permanent": true
     }
